@@ -154,12 +154,105 @@ static void print(const char *s)
     }
 }
 
+/**
+ * Draws a line across the middle of the screen.
+ */
+static void draw_middle_bar(void)
+{
+    // size_t is an unsigned integer type used for array indexing and loop counters.
+    for (size_t i = 0; i < VGA_WIDTH; i++) {
+        vga[(VGA_HEIGHT / 2) * VGA_WIDTH + i] = 0x2020;
+    }
+}
+
 /* Print a number as 8 hex digits. Each digit is 4 bits, highest first. */
 static void print_hex(uint32_t n)
 {
     print("0x");
     for (int shift = 28; shift >= 0; shift -= 4)
         putc("0123456789ABCDEF"[(n >> shift) & 0xF]);
+}
+
+/**
+ * Draws a filled box on the screen.
+ * The rule: to move down one row, add the width of the whole screen. 
+ * The box's own width only tells the inner loop when to stop.
+ *
+ * @param top    first row of the box (0 is the top of the screen)
+ * @param left   first column of the box (0 is the left edge)
+ * @param height number of rows
+ * @param width  number of columns
+ * @param cell   colour and character to paint, such as 0x4020
+ */
+static void draw_box(size_t top, size_t left, size_t height, size_t width, uint16_t cell)
+{
+    /* your two loops go here */
+    for (size_t y = top; y < height + top; y++) {
+        for (size_t x = left; x < width + left; x++) {
+            // For drawing boxes, use the width of the terminal instead
+            // of the box width.
+            // This is because the VGA memory is laid out as a contiguous array
+            // with each row having VGA_WIDTH elements, regardless of the box width.
+            vga[y * VGA_WIDTH + x] = cell;
+        }
+    }
+}
+
+/*
+ * Black	0x0020
+ * Blue	0x1020
+ * Green	0x2020
+ * Red	0x4020
+ * Yellow (looks brown)	0x6020
+ * White (light grey)	0x7020 
+ */
+
+static void draw_france_flag (size_t top, size_t left, size_t height, size_t width)
+{
+    if (width % 3 != 0)
+        return; // The flag must be divisible into three equal vertical stripes
+
+    size_t stripe_height = height / 3;
+    uint16_t flag_colors[] = {0x0020, 0x4020, 0x7020};
+    size_t flag_color_count = sizeof(flag_colors) / sizeof(flag_colors[0]);
+    for (size_t fg_index = 0; fg_index < flag_color_count; fg_index++) {
+        // print("Drawing stripe index=");
+        // print_hex((uint32_t)fg_index);
+        // print("\n");
+        draw_box(top + (stripe_height * fg_index), left, stripe_height, width, flag_colors[fg_index]);
+    }
+}
+
+static void draw_germany_flag (size_t top, size_t left, size_t height, size_t width)
+{
+    if (width % 3 != 0)
+        return; // The flag must be divisible into three equal vertical stripes
+
+    size_t stripe_width = width / 3;
+    uint16_t flag_colors[] = {0x2020, 0x7020, 0x4020};
+    size_t flag_color_count = sizeof(flag_colors) / sizeof(flag_colors[0]);
+    for (size_t fg_index = 0; fg_index < flag_color_count; fg_index++) {
+        // print("Drawing stripe index=");
+        // print_hex((uint32_t)fg_index);
+        // print("\n");
+        draw_box(top, left + (stripe_width * fg_index), height, stripe_width, flag_colors[fg_index]);
+    }
+}
+
+static void draw_italy_flag (size_t top, size_t left, size_t height, size_t width)
+{
+    if (width % 3 != 0)
+        return; // The flag must be divisible into three equal vertical stripes
+
+    size_t stripe_height = height / 3;
+    uint16_t flag_colors[] = {0x0020, 0x4020, 0x7020};
+    size_t flag_color_count = sizeof(flag_colors) / sizeof(flag_colors[0]);
+    for (size_t fg_index = 0; fg_index < flag_color_count; fg_index++) {
+        // print("Drawing stripe index=");
+        // print_hex((uint32_t)fg_index);
+        // print("\n");
+        draw_box(top + (stripe_height * fg_index), left, stripe_height, width, flag_colors[fg_index]);
+    }
 }
 
 /* ---- What the boot loader tells us ----------------------------------------
@@ -187,6 +280,12 @@ void kernel_main(uint32_t magic, const struct multiboot_info *info)
      */
     for (size_t i = 0; i < 80; i++)
         vga[24 * 80 + i] = 0x1020;
+    
+    draw_middle_bar();
+    // draw_box(8, 30, 5, 20, 0x4020);
+    draw_france_flag(15, 2, 7, 18);
+    draw_germany_flag(15, 30, 7, 18);
+    draw_italy_flag(15, 52, 7, 18);
 
     colour = 0x0A; /* light green on black */
     print("Hello from my own kernel!\n\n");
@@ -195,7 +294,6 @@ void kernel_main(uint32_t magic, const struct multiboot_info *info)
     print("The majority of this code was written using Claude on December 25, 2026, around 11:00 A.M. CST.\n\n");
     print("This is a simple demonstration of VGA text mode and serial output.\n\n");
     print ("I added these extra lines myself to practice.\n");
-    print("Super dab.\n");
     colour = 0x0F; /* white on black */
 
     if (magic != MULTIBOOT_LOADED) {
