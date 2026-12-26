@@ -4,4 +4,4 @@
 # Commit everything else, including .gitignore itself. If git status shows a file
 # you don't recognise, paste its name here before you commit.
 build/
-.DS_Store
+.DS_Store.window

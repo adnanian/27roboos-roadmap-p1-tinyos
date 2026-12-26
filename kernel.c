@@ -186,7 +186,7 @@ void kernel_main(uint32_t magic, const struct multiboot_info *info)
      * - The loop iterates over all 80 columns of the bottom row (row 24).
      */
     for (size_t i = 0; i < 80; i++)
-        vga[24 * 80 + i] = 0x4020;
+        vga[24 * 80 + i] = 0x1020;
 
     colour = 0x0A; /* light green on black */
     print("Hello from my own kernel!\n\n");
@@ -195,6 +195,7 @@ void kernel_main(uint32_t magic, const struct multiboot_info *info)
     print("The majority of this code was written using Claude on December 25, 2026, around 11:00 A.M. CST.\n\n");
     print("This is a simple demonstration of VGA text mode and serial output.\n\n");
     print ("I added these extra lines myself to practice.\n");
+    print("Super dab.\n");
     colour = 0x0F; /* white on black */
 
     if (magic != MULTIBOOT_LOADED) {

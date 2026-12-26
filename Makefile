@@ -54,7 +54,17 @@ clean:
 	rm -rf build
 
 dev:
-	ls *.c *.s *.ld Makefile | entr -r $(MAKE) run
+	# This line uses entr to watch for changes in source files and automatically 
+	# rebuild and run the kernel.
+	# ls *.c *.s *.ld Makefile | entr -r $(MAKE) run
+	
+	# This line, however, runs the dev.sh script which manages the QEMU window position on macOS.
+	# This combines entr's file watching with the dev.sh script to manage the QEMU window.
+	# ls *.c *.s *.ld Makefile | entr -r sh dev.sh
+	
+	# The bash file would not work, so this python script
+	# should do the trick.
+	python3 dev.py
 
 .PHONY: dev run test debug clean
 
