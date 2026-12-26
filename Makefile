@@ -3,6 +3,7 @@
 # make test   boot it with no window and check what it printed
 # make debug  boot it frozen, waiting for a debugger on port 1234
 # make clean  delete everything that was built
+# make dev    automatically rebuild and run the kernel when source files change
 
 # Use the i686-elf cross-compiler if it is installed (Mac). Otherwise use the
 # normal gcc, which can build 32-bit code on an x86 Linux machine.
@@ -37,7 +38,7 @@ build:
 	mkdir -p build
 
 run: build/kernel.elf
-	$(QEMU) -kernel $< -serial stdio -no-reboot
+	$(QEMU) -kernel $< -serial stdio -no-reboot -display cocoa,zoom-to-fit=on,show-cursor=on
 
 test: build/kernel.elf
 	@rm -f build/serial.log
@@ -52,4 +53,8 @@ debug: build/kernel.elf
 clean:
 	rm -rf build
 
-.PHONY: run test debug clean
+dev:
+	ls *.c *.s *.ld Makefile | entr -r $(MAKE) run
+
+.PHONY: dev run test debug clean
+

@@ -82,6 +82,10 @@ static uint16_t vga_cell(char c)
     return (uint16_t)((uint8_t)c | (uint16_t)(colour << 8));
 }
 
+/* VGA text mode: clear the screen and set the bottom row to a specific color.
+ * VGA stands for Video Graphics Array.
+ * Here we are working in text mode, where the screen is a grid of characters.
+ */
 static void vga_clear(void)
 {
     for (size_t i = 0; i < VGA_WIDTH * VGA_HEIGHT; i++)
@@ -175,6 +179,14 @@ void kernel_main(uint32_t magic, const struct multiboot_info *info)
 {
     serial_init();
     vga_clear();
+    /**
+     * What this for loop does:
+     * - Sets the bottom row of the screen to a specific color (0x40) with spaces (0x20).
+     * - The color attribute is 0x40 (background color) and the character is 0x20 (space).
+     * - The loop iterates over all 80 columns of the bottom row (row 24).
+     */
+    for (size_t i = 0; i < 80; i++)
+        vga[24 * 80 + i] = 0x4020;
 
     colour = 0x0A; /* light green on black */
     print("Hello from my own kernel!\n\n");
