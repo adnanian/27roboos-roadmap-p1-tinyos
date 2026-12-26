@@ -1,0 +1,7 @@
+# Ignore build artifacts and system files
+# build/ is the folder make creates, and .DS_Store is a hidden file that Macs
+# add to folders.
+# Commit everything else, including .gitignore itself. If git status shows a file
+# you don't recognise, paste its name here before you commit.
+build/
+.DS_Store
