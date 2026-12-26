@@ -212,8 +212,24 @@ static void draw_france_flag (size_t top, size_t left, size_t height, size_t wid
     if (width % 3 != 0)
         return; // The flag must be divisible into three equal vertical stripes
 
+    size_t stripe_width = width / 3;
+    uint16_t flag_colors[] = {0x1020, 0x7020, 0x4020};
+    size_t flag_color_count = sizeof(flag_colors) / sizeof(flag_colors[0]);
+    for (size_t fg_index = 0; fg_index < flag_color_count; fg_index++) {
+        // print("Drawing stripe index=");
+        // print_hex((uint32_t)fg_index);
+        // print("\n");
+        draw_box(top, left + (stripe_width * fg_index), height, stripe_width, flag_colors[fg_index]);
+    }
+}
+
+static void draw_germany_flag (size_t top, size_t left, size_t height, size_t width)
+{
+    if (width % 3 != 0)
+        return; // The flag must be divisible into three equal vertical stripes
+
     size_t stripe_height = height / 3;
-    uint16_t flag_colors[] = {0x0020, 0x4020, 0x7020};
+    uint16_t flag_colors[] = {0x0020, 0x4020, 0x6020};
     size_t flag_color_count = sizeof(flag_colors) / sizeof(flag_colors[0]);
     for (size_t fg_index = 0; fg_index < flag_color_count; fg_index++) {
         // print("Drawing stripe index=");
@@ -223,7 +239,7 @@ static void draw_france_flag (size_t top, size_t left, size_t height, size_t wid
     }
 }
 
-static void draw_germany_flag (size_t top, size_t left, size_t height, size_t width)
+static void draw_italy_flag (size_t top, size_t left, size_t height, size_t width)
 {
     if (width % 3 != 0)
         return; // The flag must be divisible into three equal vertical stripes
@@ -236,22 +252,6 @@ static void draw_germany_flag (size_t top, size_t left, size_t height, size_t wi
         // print_hex((uint32_t)fg_index);
         // print("\n");
         draw_box(top, left + (stripe_width * fg_index), height, stripe_width, flag_colors[fg_index]);
-    }
-}
-
-static void draw_italy_flag (size_t top, size_t left, size_t height, size_t width)
-{
-    if (width % 3 != 0)
-        return; // The flag must be divisible into three equal vertical stripes
-
-    size_t stripe_height = height / 3;
-    uint16_t flag_colors[] = {0x0020, 0x4020, 0x7020};
-    size_t flag_color_count = sizeof(flag_colors) / sizeof(flag_colors[0]);
-    for (size_t fg_index = 0; fg_index < flag_color_count; fg_index++) {
-        // print("Drawing stripe index=");
-        // print_hex((uint32_t)fg_index);
-        // print("\n");
-        draw_box(top + (stripe_height * fg_index), left, stripe_height, width, flag_colors[fg_index]);
     }
 }
 
@@ -283,11 +283,11 @@ void kernel_main(uint32_t magic, const struct multiboot_info *info)
     
     draw_middle_bar();
     // draw_box(8, 30, 5, 20, 0x4020);
-    draw_france_flag(15, 2, 7, 18);
-    draw_germany_flag(15, 30, 7, 18);
-    draw_italy_flag(15, 52, 7, 18);
+    draw_france_flag(15, 2, 6, 18);
+    draw_germany_flag(15, 22, 6, 18);
+    draw_italy_flag(15, 42, 6, 18);
 
-    colour = 0x0A; /* light green on black */
+    colour = 0x1B; /* light green on black */
     print("Hello from my own kernel!\n\n");
     print("Hi, I'm John!\n\n");
     colour = 0x6E; /* yellow background, brown text */
